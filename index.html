@@ -1,60 +1,569 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>মেসার্স বিপুল ট্রেডার্স</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>কাস্টমার হিসাব পোর্টাল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
   <style>
-    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
-    .app{max-width:480px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}
-    .card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 15px #0000000d}
-    button{border:0;border-radius:10px;padding:11px 14px;cursor:pointer}.danger{background:#c62828;color:white}
-    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff;padding:14px;border-radius:14px}
-    .muted{color:#777}.ok{color:#2e7d32}
+    :root {
+      --primary: #C91F2B;
+      --primary-dark: #A51621;
+      --accent-green: #278A61;
+      --accent-green-soft: rgba(39, 138, 97, 0.12);
+      --accent-red: #C91F2B;
+      --accent-red-soft: rgba(201, 31, 43, 0.10);
+      --bg: #F3F4F5;
+      --surface: #FFFFFF;
+      --text: #24282D;
+      --muted: #68727C;
+      --border: #E2E5E8;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(28, 35, 45, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 32px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
+      color: #fff;
+      padding: 20px 16px 24px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(185, 21, 34, 0.18);
+    }
+
+    .shop-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .shop-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .card {
+      background: var(--surface);
+      margin: 14px 14px 0;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cust-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .cust-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      margin-left: 6px;
+    }
+
+    .balance-label {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .balance-amount {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 700;
+      margin: 4px 0 12px;
+    }
+
+    .due { color: var(--accent-red); }
+    .adv { color: var(--accent-green); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .summary-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .summary-box .lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-box .val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .promise-box {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FFF6E6;
+      border: 1px solid #F2D398;
+      color: #9A5A00;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .section-title {
+      margin: 18px 16px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .txn-list {
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .txn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .txn-card.sell { border-left-color: var(--accent-red); }
+    .txn-card.receive { border-left-color: var(--accent-green); }
+
+    .txn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .txn-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .txn-pill.sell { background: var(--accent-red-soft); color: var(--accent-red); }
+    .txn-pill.receive { background: var(--accent-green-soft); color: var(--accent-green); }
+
+    .txn-amt {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .txn-products {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .txn-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .txn-footer {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .actions {
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .state-box {
+      margin: 40px 16px;
+      padding: 28px 18px;
+      text-align: center;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .state-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .state-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    @media print {
+      .actions { display: none; }
+      body, .container { background: #fff; }
+      .card, .txn-card { box-shadow: none; }
+    }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="top">
-    <div>
-      <h2>মেসার্স বিপুল ট্রেডার্স</h2>
-      <div id="userInfo" class="muted">লোড হচ্ছে...</div>
+  <div class="container" id="app">
+    <div class="state-box">
+      <p class="state-title">হিসাব লোড হচ্ছে...</p>
+      <p class="state-desc">দয়া করে কিছুক্ষণ অপেক্ষা করুন।</p>
     </div>
-    <button id="logoutBtn" class="danger">Logout</button>
   </div>
 
-  <div class="card">
-    <h3>Cloud Account চালু আছে</h3>
-    <p class="muted">এখন থেকে আপনার Customer, Product ও Transaction Firebase-এর মাধ্যমে সংরক্ষণ করা যাবে।</p>
-    <p class="ok">✓ Firebase Authentication connected</p>
-    <p class="ok">✓ Firestore user profile connected</p>
-  </div>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuKvQpS4C-XucYcBFUL1Bj2YwF_dGsCh4",
+      authDomain: "mbthisab.firebaseapp.com",
+      projectId: "mbthisab",
+      storageBucket: "mbthisab.firebasestorage.app",
+      messagingSenderId: "994927125326",
+      appId: "1:994927125326:web:a8a89cfaf69d0bf133f41f"
+    };
 
-  <div class="stats">
-    <div class="stat"><b>Customers</b><div id="customerCount">0</div></div>
-    <div class="stat"><b>Products</b><div id="productCount">0</div></div>
-  </div>
-</div>
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
 
-<script type="module">
-import { auth, onAuthStateChanged } from "./js/auth.js";
-import { getCurrentUserProfile, logoutUser } from "./js/auth.js";
+    function roundMoney(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
 
-const userInfo = document.getElementById("userInfo");
+    function money(num) {
+      return "৳ " + roundMoney(num || 0).toLocaleString("bn-BD");
+    }
 
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    location.href = "login.html";
-    return;
-  }
-  const profile = await getCurrentUserProfile();
-  userInfo.textContent = `${profile?.name || user.displayName || "User"} — ${user.email}`;
-});
+    function escapeText(str) {
+      if (!str) return "";
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m];
+      });
+    }
 
-document.getElementById("logoutBtn").onclick = async () => {
-  await logoutUser();
-  location.href = "login.html";
-};
-</script>
+    function formatDateTimeBn(dateStr) {
+      var d = dateStr ? new Date(dateStr) : new Date();
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleString("bn-BD", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function showError(title, desc) {
+      document.getElementById("app").innerHTML =
+        '<div class="header">' +
+          '<h1 class="shop-name">কাস্টমার হিসাব পোর্টাল</h1>' +
+          '<p class="shop-sub">স্মার্ট হিসাব খাতা</p>' +
+        '</div>' +
+        '<div class="state-box">' +
+          '<p class="state-title" style="color:#C91F2B;">' + escapeText(title) + '</p>' +
+          '<p class="state-desc">' + escapeText(desc) + '</p>' +
+        '</div>';
+    }
+
+    function renderPortal(shop, customer) {
+      var shopName = shop && shop.shopName ? shop.shopName : "স্মার্ট হিসাব খাতা";
+      var shopSubParts = [];
+      if (shop && shop.ownerName) shopSubParts.push(shop.ownerName);
+      if (shop && shop.shopAddress) shopSubParts.push(shop.shopAddress);
+      if (shop && shop.shopPhone) shopSubParts.push(shop.shopPhone);
+      var shopSub = shopSubParts.length ? shopSubParts.join(" • ") : "অনলাইন কাস্টমার হিসাব পোর্টাল";
+
+      var txns = Array.isArray(customer.transactions) ? customer.transactions : [];
+      var totalBill = 0;
+      var totalPaid = 0;
+      var runningBals = new Array(txns.length);
+      var run = 0;
+
+      for (var i = 0; i < txns.length; i++) {
+        var t = txns[i];
+        if (t.type === "sell") {
+          totalBill += Number(t.sale || 0);
+          totalPaid += Number(t.cash || 0);
+          run = roundMoney(run + Number(t.due || 0));
+        } else if (t.type === "receive") {
+          totalPaid += Number(t.amount || 0);
+          run = roundMoney(run - Number(t.amount || 0));
+        }
+        runningBals[i] = run;
+      }
+
+      var bal = roundMoney(customer.balance || 0);
+      var isDue = bal > 0;
+      var isAdv = bal < 0;
+      var balLabel = isDue ? "বর্তমান বকেয়া" : (isAdv ? "অগ্রিম জমা স্থিতি" : "বর্তমান স্থিতি (পরিশোধিত)");
+      var balText = isAdv ? "অগ্রিম " + money(Math.abs(bal)) : money(bal);
+      var balClass = isDue ? "due" : "adv";
+
+      var avatarHtml = customer.profilePic
+        ? '<img src="' + escapeText(customer.profilePic) + '" alt="ছবি">'
+        : escapeText((customer.name || "ক").charAt(0));
+
+      var html =
+        '<div class="header">' +
+          '<h1 class="shop-name">' + escapeText(shopName) + '</h1>' +
+          '<p class="shop-sub">' + escapeText(shopSub) + '</p>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="profile-row">' +
+            '<div class="avatar">' + avatarHtml + '</div>' +
+            '<div>' +
+              '<h2 class="cust-name">' + escapeText(customer.name || "কাস্টমার") +
+                (customer.pageNumber ? '<span class="badge">পৃষ্ঠা: ' + escapeText(customer.pageNumber) + '</span>' : '') +
+              '</h2>' +
+              '<div class="cust-meta">' +
+                escapeText(customer.village ? customer.village + " • " : "") +
+                escapeText(customer.phone || "নম্বর দেওয়া নেই") +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="balance-label">' + balLabel + '</div>' +
+          '<div class="balance-amount ' + balClass + '">' + balText + '</div>' +
+          '<div class="summary-grid">' +
+            '<div class="summary-box">' +
+              '<div class="lbl">সর্বমোট বিল / বেচা</div>' +
+              '<div class="val">' + money(totalBill) + '</div>' +
+            '</div>' +
+            '<div class="summary-box">' +
+              '<div class="lbl">সর্বমোট জমা</div>' +
+              '<div class="val adv">' + money(totalPaid) + '</div>' +
+            '</div>' +
+          '</div>' +
+          (isDue && customer.promiseDate
+            ? '<div class="promise-box">টাকা পরিশোধের নির্ধারিত তারিখ: ' + escapeText(customer.promiseDate) + '</div>'
+            : '') +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<button type="button" class="btn" onclick="window.print()">প্রিন্ট / PDF সেভ</button>' +
+          '<button type="button" class="btn secondary" onclick="location.reload()">রিফ্রেশ</button>' +
+        '</div>' +
+
+        '<div class="section-title">লেনদেনের বিবরণ (' + txns.length.toLocaleString("bn-BD") + ' টি)</div>' +
+        '<div class="txn-list">';
+
+      if (txns.length === 0) {
+        html +=
+          '<div class="state-box" style="margin:0;">' +
+            '<p class="state-title" style="font-size:15px;">কোনো লেনদেন পাওয়া যায়নি</p>' +
+            '<p class="state-desc">এখনো কোনো হিসাব যুক্ত করা হয়নি।</p>' +
+          '</div>';
+      } else {
+        for (var j = txns.length - 1; j >= 0; j--) {
+          var txn = txns[j];
+          var isSell = txn.type === "sell";
+          var cardCls = isSell ? "sell" : "receive";
+          var pillText = isSell ? (txn.isOpening ? "পূর্বের জের" : "বেচা") : ("জমা (" + (txn.method || "নগদ") + ")");
+          var topAmt = isSell
+            ? (Number(txn.due || 0) < 0 ? "অগ্রিম " + money(Math.abs(txn.due)) : "+" + money(txn.due || 0))
+            : "-" + money(txn.amount || 0);
+          var amtColor = isSell && Number(txn.due || 0) >= 0 ? "due" : "adv";
+          var runBal = runningBals[j];
+          var runText = runBal < 0 ? "অগ্রিম " + money(Math.abs(runBal)) : money(runBal);
+
+          html +=
+            '<div class="txn-card ' + cardCls + '">' +
+              '<div class="txn-top">' +
+                '<span class="txn-pill ' + cardCls + '">' + escapeText(pillText) + '</span>' +
+                '<span class="txn-amt ' + amtColor + '">' + topAmt + '</span>' +
+              '</div>' +
+              (isSell && txn.productName
+                ? '<div class="txn-products">' + escapeText(txn.productName) + '</div>'
+                : '') +
+              '<div class="txn-pills">' +
+                (isSell
+                  ? '<span class="mini-pill">বিল: ' + money(txn.sale || 0) + '</span>' +
+                    '<span class="mini-pill">জমা: ' + money(txn.cash || 0) + '</span>' +
+                    '<span class="mini-pill">বাকি: ' + money(Math.max(0, Number(txn.due || 0))) + '</span>'
+                  : '<span class="mini-pill">জমা: ' + money(txn.amount || 0) + '</span>') +
+              '</div>' +
+              (txn.description
+                ? '<div style="margin-top:6px;font-size:12px;color:#68727C;">বিবরণ: ' + escapeText(txn.description) + '</div>'
+                : '') +
+              '<div class="txn-footer">' +
+                '<span>' + escapeText(formatDateTimeBn(txn.date)) + '</span>' +
+                '<span>স্থিতি: ' + runText + '</span>' +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      html += '</div>';
+      document.getElementById("app").innerHTML = html;
+    }
+
+    async function loadPortal() {
+      var params = new URLSearchParams(window.location.search);
+      var uid = (params.get("uid") || "").trim();
+      var cid = (params.get("cid") || "").trim();
+      var key = (params.get("key") || "").trim();
+
+      if (!uid || !cid || !key) {
+        return showError("অবৈধ পোর্টাল লিংক", "লিংকে প্রয়োজনীয় তথ্য (uid, cid বা key) পাওয়া যায়নি। দোকানদারের কাছ থেকে সঠিক লিংকটি নিন।");
+      }
+
+      try {
+        var userRef = db.collection("users").doc(uid);
+        var custSnap = await userRef.collection("customers").doc(cid).get();
+
+        if (!custSnap.exists) {
+          return showError("হিসাব পাওয়া যায়নি", "এই কাস্টমারের হিসাবটি মুছে ফেলা হয়েছে অথবা লিংকটি সঠিক নয়।");
+        }
+
+        var custData = custSnap.data();
+        if (!custData.portalKey || custData.portalKey !== key) {
+          return showError("অ্যাক্সেস অনুমোদিত নয়", "পোর্টাল Key মিলছে না। অনুগ্রহ করে দোকানদারের কাছ থেকে নতুন লিংক নিন।");
+        }
+
+        var shopData = {};
+        try {
+          var shopSnap = await userRef.get();
+          if (shopSnap.exists) shopData = shopSnap.data();
+        } catch (e) {}
+
+        renderPortal(shopData, custData);
+      } catch (err) {
+        console.error(err);
+        showError("ডেটা লোড করা যায়নি", "ইন্টারনেট সংযোগ বা Firebase Firestore Rules পরীক্ষা করুন।");
+      }
+    }
+
+    loadPortal();
+  </script>
 </body>
 </html>

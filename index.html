@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>মেসার্স বিপুল ট্রেডার্স</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+    .app{max-width:480px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}
+    .card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 15px #0000000d}
+    button{border:0;border-radius:10px;padding:11px 14px;cursor:pointer}.danger{background:#c62828;color:white}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff;padding:14px;border-radius:14px}
+    .muted{color:#777}.ok{color:#2e7d32}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h2>মেসার্স বিপুল ট্রেডার্স</h2>
+      <div id="userInfo" class="muted">লোড হচ্ছে...</div>
+    </div>
+    <button id="logoutBtn" class="danger">Logout</button>
+  </div>
+
+  <div class="card">
+    <h3>Cloud Account চালু আছে</h3>
+    <p class="muted">এখন থেকে আপনার Customer, Product ও Transaction Firebase-এর মাধ্যমে সংরক্ষণ করা যাবে।</p>
+    <p class="ok">✓ Firebase Authentication connected</p>
+    <p class="ok">✓ Firestore user profile connected</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>Customers</b><div id="customerCount">0</div></div>
+    <div class="stat"><b>Products</b><div id="productCount">0</div></div>
+  </div>
+</div>
+
+<script type="module">
+import { auth, onAuthStateChanged } from "./js/auth.js";
+import { getCurrentUserProfile, logoutUser } from "./js/auth.js";
+
+const userInfo = document.getElementById("userInfo");
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.href = "login.html";
+    return;
+  }
+  const profile = await getCurrentUserProfile();
+  userInfo.textContent = `${profile?.name || user.displayName || "User"} — ${user.email}`;
+});
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await logoutUser();
+  location.href = "login.html";
+};
+</script>
+</body>
+</html>

@@ -1,569 +1,1027 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>কাস্টমার হিসাব পোর্টাল</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<title>স্মার্ট হিসাব খাতা</title>
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --primary: #C91F2B;
-      --primary-dark: #A51621;
-      --accent-green: #278A61;
-      --accent-green-soft: rgba(39, 138, 97, 0.12);
-      --accent-red: #C91F2B;
-      --accent-red-soft: rgba(201, 31, 43, 0.10);
-      --bg: #F3F4F5;
-      --surface: #FFFFFF;
-      --text: #24282D;
-      --muted: #68727C;
-      --border: #E2E5E8;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(28, 35, 45, 0.07);
-    }
+<!-- Cropper.js CSS & JS for Circular Profile Cropper -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Hind Siliguri', sans-serif;
-      font-variant-numeric: tabular-nums;
-      -webkit-tap-highlight-color: transparent;
-    }
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-    }
+<style>
+  :root {
+  color-scheme: light;
+  --primary: #C91F2B;
+  --primary-gradient: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
+  --pro-card-gradient: linear-gradient(145deg, #D92D38 0%, #B91522 100%);
+  --hero-gradient: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
+  --accent-green: #278A61;
+  --accent-green-soft: rgba(39, 138, 97, .10);
+  --accent-green-gradient: linear-gradient(135deg, #4DA77C 0%, #278A61 100%);
+  --accent-red: #C91F2B;
+  --accent-red-soft: rgba(201, 31, 43, .09);
+  --bg-main: #F3F4F5;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --text-main: #24282D;
+  --text-muted: #68727C;
+  --border: #E2E5E8;
+  --radius-lg: 22px;
+  --radius-md: 17px;
+  --radius-sm: 11px;
+  --shadow-sm: 0 3px 12px rgba(28, 35, 45, .06);
+  --shadow-md: 0 9px 24px rgba(28, 35, 45, .09);
+  --shadow-glass: 0 12px 30px rgba(28, 35, 45, .11);
+}
+[data-palette="teal"] {
+  color-scheme: light;
+  --primary: #C91F2B;
+  --primary-gradient: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
+  --pro-card-gradient: linear-gradient(145deg, #D92D38 0%, #B91522 100%);
+  --hero-gradient: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
+  --accent-green: #278A61;
+  --accent-green-soft: rgba(39, 138, 97, .10);
+  --accent-green-gradient: linear-gradient(135deg, #4DA77C 0%, #278A61 100%);
+  --accent-red: #C91F2B;
+  --accent-red-soft: rgba(201, 31, 43, .09);
+  --bg-main: #F3F4F5;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --text-main: #24282D;
+  --text-muted: #68727C;
+  --border: #E2E5E8;
+}
+[data-palette="gold"] {
+  color-scheme: dark;
+  --primary: #E5AD00;
+  --primary-gradient: linear-gradient(135deg, #F0B900 0%, #C98E00 100%);
+  --pro-card-gradient: linear-gradient(145deg, #20262B 0%, #171C20 100%);
+  --hero-gradient: linear-gradient(145deg, #20262B 0%, #171C20 100%);
+  --accent-green: #91BBA6;
+  --accent-green-soft: rgba(145, 187, 166, .12);
+  --accent-green-gradient: linear-gradient(135deg, #A7CDB9 0%, #719D87 100%);
+  --accent-red: #D77C70;
+  --accent-red-soft: rgba(215, 124, 112, .12);
+  --bg-main: #101416;
+  --surface: #1B2226;
+  --surface-elevated: #222B30;
+  --text-main: #F0F2EF;
+  --text-muted: #AAB4B5;
+  --border: #303B40;
+}
+[data-palette="teal"] .menu-icon-box { background: rgba(201,31,43,.09); color: #B91522; }
+[data-palette="gold"] .menu-icon-box { background: rgba(229,173,0,.13); color: #F0B900; }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      background: var(--bg);
-      padding-bottom: 32px;
-    }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-    .header {
-      background: linear-gradient(135deg, #D92D38 0%, #B91522 100%);
-      color: #fff;
-      padding: 20px 16px 24px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(185, 21, 34, 0.18);
-    }
+*{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Hind Siliguri', sans-serif; font-variant-numeric: tabular-nums; }
 
-    .shop-name {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 700;
-    }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-main);
+  color: var(--text-main);
+}
 
-    .shop-sub {
-      margin: 4px 0 0;
-      font-size: 13px;
-      opacity: 0.92;
-    }
+.app {
+  max-width: 480px;
+  margin: auto;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-main);
+  position: relative;
+  overflow: hidden;
+}
 
-    .card {
-      background: var(--surface);
-      margin: 14px 14px 0;
-      padding: 16px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
+.swipe-back-indicator {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) translateX(-100%);
+  width: 34px;
+  height: 64px;
+  border-top-right-radius: 32px;
+  border-bottom-right-radius: 32px;
+  background: var(--primary-gradient);
+  color: #f4f9f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.22);
+  z-index: 250;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+[data-theme="dark"] .swipe-back-indicator {
+  background: var(--accent-green-gradient);
+  color: #14191e;
+}
 
-    .profile-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+.top-header-wrapper {
+  background: var(--primary-gradient);
+  box-shadow: var(--shadow-md);
+  padding: max(12px, env(safe-area-inset-top)) 16px 15px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+  z-index: 20;
+}
 
-    .avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--accent-green-soft);
-      color: var(--accent-green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 700;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid var(--border);
-    }
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 92px;
+  scroll-behavior: smooth;
+}
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.collapsible-header {
+  max-height: 540px;
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
+  transform-origin: top;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.25s ease,
+              transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              margin 0.35s ease,
+              padding 0.35s ease;
+  overflow: hidden;
+}
 
-    .cust-name {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0;
-      line-height: 1.25;
-    }
+.collapsible-header.hide-dashboard {
+  max-height: 0px !important;
+  opacity: 0 !important;
+  transform: translateY(-30px) scaleY(0.9);
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  pointer-events: none;
+}
 
-    .cust-meta {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+.mode-banner {
+  background: var(--primary);
+  color: #f7faf8;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 5px;
+}
+[data-theme="dark"] .mode-banner { color: #14191e; }
 
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-green-soft);
-      color: var(--accent-green);
-      margin-left: 6px;
-    }
+.offline-banner {
+  background: #c86419;
+  color: #fffaf5;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 4px;
+}
 
-    .balance-label {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-    }
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.header-shop-info {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+.header-title {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0;
+  color: #f4f9f6;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-email-badge {
+  font-size: 11px;
+  color: #cbe7dc;
+  margin-top: 2px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+[data-theme="dark"] .user-email-badge { color: #B9F4E9; }
+.online-dot { width: 7px; height: 7px; background: #5cd68d; border-radius: 50%; box-shadow: 0 0 6px rgba(92, 214, 141, 0.7); flex-shrink: 0; }
+.offline-dot { width: 7px; height: 7px; background: #e89b3c; border-radius: 50%; box-shadow: 0 0 6px rgba(232, 155, 60, 0.7); flex-shrink: 0; }
+[data-theme="dark"] .online-dot { background: #FF9AAA; box-shadow: 0 0 6px rgba(234, 179, 8, 0.7); }
 
-    .balance-amount {
-      text-align: center;
-      font-size: 30px;
-      font-weight: 700;
-      margin: 4px 0 12px;
-    }
+.menu-avatar-btn {
+  background: var(--surface);
+  border: 2px solid rgba(247, 250, 248, 0.65);
+  color: var(--primary);
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 900;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 0;
+  position: relative;
+  z-index: 25;
+}
+[data-theme="dark"] .menu-avatar-btn { border-color: rgba(255, 154, 170, 0.5); color: #FF9AAA; }
+.menu-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.menu-avatar-btn:active { transform: scale(0.92); }
 
-    .due { color: var(--accent-red); }
-    .adv { color: var(--accent-green); }
+.modalBg {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 23, 20, 0);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 120;
+  visibility: hidden;
+  pointer-events: none;
+  transition: background-color 0.25s ease, visibility 0s linear 0.3s;
+}
+.modalBg.show {
+  background: rgba(14, 23, 20, 0.56);
+  visibility: visible;
+  pointer-events: auto;
+  transition: background-color 0.25s ease, visibility 0s linear 0s;
+}
 
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-    }
+.modal {
+  background: var(--surface);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid var(--border);
+  max-height: 92vh;
+  max-height: 92dvh;
+  will-change: transform;
+  overflow: hidden;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -12px 34px rgba(0,0,0,0.24);
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.modalBg.show .modal { transform: translateY(0); }
 
-    .summary-box {
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      border: 1px solid var(--border);
-    }
+.modal:has(> .txn-sheet-wrap),
+.modal:has(> .purch-item-sheet),
+.modal:has(> .fullpage-sheet) {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-top: none;
+  box-shadow: none;
+}
+.modal > .txn-sheet-wrap,
+.modal > .purch-item-sheet,
+.modal > .fullpage-sheet {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  overflow-y: auto;
+}
+.modal > .txn-sheet-wrap { overflow: hidden; }
+.modal > .txn-sheet-wrap .txn-sheet-header { padding-top: max(15px, env(safe-area-inset-top)); }
+.modal > .purch-item-sheet,
+.modal > .fullpage-sheet {
+  padding-top: max(22px, calc(env(safe-area-inset-top) + 10px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
 
-    .summary-box .lbl {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+.circular-photo-preview-frame {
+  width: 168px;
+  height: 168px;
+  margin: 6px auto 16px;
+  border-radius: 50%;
+  background: var(--surface-elevated);
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.circular-photo-preview-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 
-    .summary-box .val {
-      font-size: 15px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
+.ledger-action-sheet { background: var(--surface); padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: 90vh; }
+.ledger-action-sheet-title { margin: 0 0 16px; font-size: 22px; font-weight: 800; color: var(--text-main); letter-spacing: -0.2px; line-height: 1.25; }
+.portal-link-box { background: #FFF4F3; border: 1.5px solid #F2C9C9; border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+[data-theme="dark"] .portal-link-box { background: var(--surface-elevated); border-color: var(--border); }
+.portal-link-label { font-size: 12.5px; font-weight: 700; color: #8D3438; margin-bottom: 8px; }
+[data-theme="dark"] .portal-link-label { color: var(--text-muted); }
+.portal-link-url-box { background: #ffffff; border: 1.5px solid #F0C6C7; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; color: #5A3034; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 11px; user-select: all; }
+[data-theme="dark"] .portal-link-url-box { background: var(--bg-main); border-color: var(--border); color: var(--text-main); }
+.portal-copy-btn { width: 100%; padding: 12px 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #C65A61, #A93642); color: #ffffff; font-size: 14.5px; font-weight: 800; cursor: pointer; text-align: center; }
+[data-theme="dark"] .portal-copy-btn { background: var(--accent-green-gradient); color: #14191e; }
 
-    .promise-box {
-      margin-top: 12px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #FFF6E6;
-      border: 1px solid #F2D398;
-      color: #9A5A00;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: center;
-    }
+.sheet-primary-btn, .sheet-danger-btn, .sheet-close-btn { width: 100%; padding: 13px 16px; border-radius: 13px; font-size: 14.5px; font-weight: 800; cursor: pointer; text-align: center; margin-bottom: 10px; border: none; }
+.sheet-primary-btn--customer { background: linear-gradient(135deg, #C65A61, #A93642); color: #fff; }
+.sheet-primary-btn--supplier { background: #1c5a8c; color: #fff; }
+.sheet-danger-btn { background: #b93b35; color: #fff; }
+.sheet-close-btn { background: #eef2f0; color: #1f2e2b; border: 1.5px solid #cfd9d4; margin-bottom: 0; }
+[data-theme="dark"] .sheet-close-btn { background: var(--surface-elevated); border-color: var(--border); color: var(--text-main); }
 
-    .section-title {
-      margin: 18px 16px 8px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
+.drawerBg { position: fixed; inset: 0; background: transparent !important; z-index: 110; opacity: 0; pointer-events: none; transition: opacity 220ms ease; display: flex; justify-content: flex-start; align-items: stretch; }
+.drawerBg.show { opacity: 1; pointer-events: auto; }
+.left-drawer { width: 87%; max-width: 364px; height: 100%; height: 100dvh; background: var(--bg-main); border-right: 1px solid var(--border); border-top-right-radius: 24px; border-bottom-right-radius: 24px; display: flex; flex-direction: column; transform: translateX(-100%); transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; z-index: 112; }
+.drawerBg.show .left-drawer { transform: translateX(0); }
 
-    .txn-list {
-      padding: 0 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+.menu-top-bar { min-height: 62px; background: var(--primary-gradient); color: #f4f9f6; padding: max(14px, env(safe-area-inset-top)) 16px 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.menu-top-title { font-size: 18px; font-weight: 800; color: #f4f9f6; margin: 0; }
+.menu-top-status { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #cbe7dc; margin-top: 3px; }
+.menu-close-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.16); border: none; color: #f4f9f6; font-size: 15px; font-weight: 700; cursor: pointer; }
+.drawer-scrollable-body { flex: 1; overflow-y: auto; padding: 12px 14px calc(28px + env(safe-area-inset-bottom)); }
 
-    .txn-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 13px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
+.pro-menu-card-img { background: var(--pro-card-gradient); color: #f4f9f6; border-radius: 20px; padding: 15px; margin-bottom: 12px; }
+.pro-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pro-menu-avatar-img { width: 50px; height: 50px; border-radius: 50%; background: var(--surface); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; overflow: hidden; cursor: pointer; }
+.pro-menu-avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+.drawer-photo-actions { display: inline-flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+.drawer-pill-action { font-size: 10px; font-weight: 700; color: #f4f9f6; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+.owner-mini-strip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); border-radius: 14px; padding: 8px 10px; margin-bottom: 10px; }
+.owner-mini-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.16); color: #f4f9f6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; overflow: hidden; cursor: pointer; }
+.owner-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pro-menu-stats-img { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; background: rgba(12,22,19,0.28); border-radius: 14px; padding: 9px 8px; text-align: center; }
+.pro-stat-item-img .val { font-size: 14px; font-weight: 800; color: #f4f9f6; }
+.pro-stat-item-img .lbl { font-size: 10px; color: #cbe7dc; margin-top: 2px; }
 
-    .txn-card.sell { border-left-color: var(--accent-red); }
-    .txn-card.receive { border-left-color: var(--accent-green); }
+.menu-section-header-img { font-size: 11px; font-weight: 800; color: var(--text-muted); margin: 12px 4px 6px; }
+.menu-options-group-img { display: flex; flex-direction: column; gap: 7px; }
+.menu-option-card-img { display: flex; align-items: center; gap: 11px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text-main); }
+.menu-option-card-img.active-card { border: 1.5px solid var(--primary); }
+.menu-option-text-wrap { flex: 1; min-width: 0; }
+.menu-option-title { font-size: 13px; font-weight: 700; }
+.menu-option-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-active-badge { font-size: 9.5px; font-weight: 800; background: var(--accent-green-soft); color: var(--accent-green); padding: 2px 7px; border-radius: 999px; }
+.menu-icon-box { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--accent-green-soft); color: var(--accent-green); }
+.menu-icon-box svg { width: 16px; height: 16px; fill: currentColor; }
 
-    .txn-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+.dashboard-wrapper { padding: 12px 14px 6px; display: flex; flex-direction: column; gap: 9px; }
+.hero-summary-card { background: var(--hero-gradient); color: #f4f9f6; border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+.hero-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero-label { font-size: 11px; font-weight: 700; color: #cbe7dc; display: flex; align-items: center; gap: 6px; }
+.hero-label svg { width: 14px; height: 14px; fill: currentColor; }
+.hero-count-pill { font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.13); padding: 3px 9px; border-radius: 999px; }
+.hero-main-amount { font-size: 25px; font-weight: 800; color: #f7faf8; margin-top: 4px; }
+.hero-sub-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.11); font-size: 11px; color: #d6ece3; }
 
-    .txn-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.dash-card { background: var(--surface); border-radius: var(--radius-md); padding: 11px 13px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.dash-title { font-size: 11px; color: var(--text-muted); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.dash-title svg { width: 14px; height: 14px; fill: currentColor; }
+.dash-value { font-size: 16px; font-weight: 800; margin-top: 4px; }
 
-    .txn-pill.sell { background: var(--accent-red-soft); color: var(--accent-red); }
-    .txn-pill.receive { background: var(--accent-green-soft); color: var(--accent-green); }
+.report-date-card { margin: 12px 14px 8px; background: var(--surface); border-radius: var(--radius-lg); padding: 13px 14px; border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.report-date-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.report-date-label-wrap { display: flex; align-items: center; gap: 8px; }
+.report-date-icon-badge { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-green-soft); color: var(--accent-green); display: flex; align-items: center; justify-content: center; }
+.report-date-icon-badge svg { width: 16px; height: 16px; fill: currentColor; }
+.report-date-heading { font-size: 13px; font-weight: 800; }
+.report-date-sub { font-size: 10px; color: var(--text-muted); }
+.report-today-pill { background: var(--accent-green-soft); color: var(--accent-green); border: 1px solid rgba(21,128,61,0.24); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.report-date-controls { display: flex; align-items: center; gap: 6px; }
+.report-step-btn { width: 38px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-main); font-size: 17px; font-weight: 800; cursor: pointer; }
+.report-date-picker-shell { flex: 1; position: relative; height: 42px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-main); display: flex; align-items: center; justify-content: space-between; padding: 0 11px; overflow: hidden; }
+.report-date-formatted { font-size: 13px; font-weight: 800; }
+.report-date-dayname { font-size: 10px; font-weight: 700; color: var(--accent-green); }
+.report-date-native-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; }
+.report-cal-badge { font-size: 11px; font-weight: 800; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 3px 7px; border-radius: 8px; }
 
-    .txn-amt {
-      font-size: 15px;
-      font-weight: 700;
-    }
+.reminder-alert-card { margin: 0 14px 8px; background: linear-gradient(135deg, #f9f2e4 0%, #f2e4c9 100%); border: 1px solid #dcc394; border-radius: var(--radius-md); padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.village-filter-bar { padding: 0 14px 7px; }
+.village-select-box { width: 100%; padding: 10px 13px; border: 1px solid var(--border); border-radius: 13px; font-size: 12px; font-weight: 600; background: var(--surface); color: var(--text-main); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.village-select-box svg { width: 16px; height: 16px; fill: var(--text-muted); }
 
-    .txn-products {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--bg);
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text);
-    }
+.filter-bar { display: flex; gap: 6px; padding: 0 14px 6px; overflow-x: auto; }
+.filter-btn { flex: 1; padding: 8px 6px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-main); cursor: pointer; white-space: nowrap; }
+.filter-btn.active { background: var(--primary-gradient); color: #f4f9f6; border-color: transparent; }
 
-    .txn-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
+.search-container { padding: 6px 14px 10px; position: sticky; top: 0; z-index: 10; background: var(--bg-main); }
+.search-wrapper { display: flex; gap: 8px; align-items: center; }
+.search { flex: 1; height: 42px; padding: 0 14px; border: 1px solid var(--border); border-radius: 13px; font-size: 13px; background: var(--surface); color: var(--text-main); }
+.cancel-search-btn { display: none; padding: 9px 13px; background: var(--surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .mini-pill {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
+.cards-container { padding: 0 14px 12px; }
+.card-item { background: var(--surface); padding: 12px 13px 12px 15px; margin-bottom: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); cursor: pointer; position: relative; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.card-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--border); }
+.card-item.card-due::before { background: var(--accent-red); }
+.card-item.card-advance::before { background: var(--accent-green); }
 
-    .txn-footer {
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--accent-green-soft); color: var(--accent-green); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.info { flex: 1; min-width: 0; }
+.name { font-size: 14px; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.subtext { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+.village-badge { font-size: 10px; background: var(--accent-green-soft); color: var(--accent-green); padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+.page-badge { font-size: 10.5px; background: rgba(30,111,168,0.1); color: #1e6fa8; padding: 2px 8px; border-radius: 999px; font-weight: 800; }
+.amount-pill { font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 999px; display: inline-block; }
+.amount-pill.due { color: var(--accent-red); background: var(--accent-red-soft); }
+.amount-pill.advance { color: var(--accent-green); background: var(--accent-green-soft); }
+.status-badge { font-size: 9.5px; padding: 2px 7px; border-radius: 999px; font-weight: 700; display: inline-block; margin-top: 4px; }
+.status-due { background: var(--accent-red-soft); color: var(--accent-red); }
+.status-advance { background: var(--accent-green-soft); color: var(--accent-green); }
+.promise-tag { font-size: 9.5px; color: #b85612; background: #f7ece1; border: 1px solid #e6cdb5; padding: 2px 7px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; }
+.promise-tag svg { width: 9px; height: 9px; fill: currentColor; }
+.overdue-tag { font-size: 9.5px; color: var(--accent-red); background: var(--accent-red-soft); border: 1px solid rgba(194,65,59,0.22); padding: 2px 7px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; }
 
-    .actions {
-      padding: 14px;
-      display: flex;
-      gap: 10px;
-    }
+.add-fab { position: fixed; right: 18px; bottom: 74px; width: 54px; height: 54px; border-radius: 50%; border: 2px solid rgba(247,250,248,0.3); background: var(--primary-gradient); color: #f4f9f6; cursor: pointer; box-shadow: 0 8px 22px rgba(35,59,111,0.28); z-index: 80; display: flex; align-items: center; justify-content: center; }
+.add-fab svg { width: 24px; height: 24px; fill: currentColor; }
 
-    .btn {
-      flex: 1;
-      border: none;
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-    }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: auto; height: 60px; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 90; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; height: 46px; border-radius: 12px; }
+.nav-item.active { color: var(--primary); background: var(--accent-green-soft); }
+.nav-icon svg { width: 16px; height: 16px; fill: currentColor; }
 
-    .btn.secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+.detailHead { display: flex; align-items: center; padding: 12px 14px; gap: 10px; }
+.back, .menu { background: rgba(255,255,255,0.14); border: none; color: #f4f9f6; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.back svg, .menu svg { width: 18px; height: 18px; fill: currentColor; }
+.detailTitle { font-size: 16px; font-weight: 800; flex: 1; color: #f4f9f6; }
 
-    .state-box {
-      margin: 40px 16px;
-      padding: 28px 18px;
-      text-align: center;
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
+.profile-card, .balance-card { background: var(--surface); margin: 10px 14px 0; padding: 13px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.profile-card { display: flex; align-items: center; }
+.bigAvatar { width: 62px; height: 62px; border-radius: 50%; background: var(--accent-green-soft); color: var(--accent-green); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; margin-right: 14px; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+.bigAvatar img { width: 100%; height: 100%; object-fit: cover; }
+.balanceMoney { font-size: 25px; font-weight: 800; margin-top: 3px; text-align: center; }
+.ledger-breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.ledger-mini-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 11px; padding: 7px 9px; text-align: center; }
+.ledger-mini-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+.ledger-mini-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
 
-    .state-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 10px 14px; }
+.btn { border: 0; border-radius: 13px; padding: 12px; color: #f7faf8; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.sell { background: linear-gradient(135deg, #c84b45 0%, #a5342e 100%); }
+.receive { background: linear-gradient(135deg, #1f944a 0%, #146c34 100%); }
+.sms { background: linear-gradient(135deg, #2578b5 0%, #195b8c 100%); }
+.whatsapp { background: linear-gradient(135deg, #1a7d42 0%, #10582d 100%); }
 
-    .state-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.5;
-    }
+.historyHeader { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 6px; gap: 8px; }
+.historyTitle { font-size: 14px; font-weight: 800; }
+.trash-open-btn { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.history { padding: 0 14px 24px; }
 
-    @media print {
-      .actions { display: none; }
-      body, .container { background: #fff; }
-      .card, .txn-card { box-shadow: none; }
-    }
-  </style>
+.item { background: var(--surface); padding: 13px 14px 12px 17px; border-radius: 18px; margin-bottom: 11px; border: 1px solid var(--border); font-size: 12px; position: relative; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 112px; }
+.item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--border); }
+.item.txn-card--due::before { background: #c2413b; }
+.item.txn-card--advance::before { background: #15803d; }
+
+.txn-head-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+.txn-head-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.txn-type-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+.txn-type-pill svg { width: 13px; height: 13px; fill: currentColor; }
+.txn-type-pill--sell, .txn-type-pill--purchase { background: rgba(194,65,59,0.12); color: #b83b35; }
+.txn-type-pill--receive, .txn-type-pill--pay { background: rgba(21,128,61,0.13); color: #157338; }
+.txn-item-count-label { font-size: 13.5px; font-weight: 800; }
+.txn-head-amount { font-size: 15px; font-weight: 800; white-space: nowrap; }
+
+.txn-products-box { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 13px; padding: 9px 12px; margin-bottom: 10px; }
+.txn-products-box-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+.txn-product-line { font-size: 13px; font-weight: 700; padding: 5px 0; }
+.txn-product-line + .txn-product-line { border-top: 1px dashed var(--border); }
+
+.txn-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.txn-pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-elevated); border: 1px solid var(--border); }
+.txn-pill.due-pill { background: rgba(194,65,59,0.11); border-color: rgba(194,65,59,0.25); color: #b83b35; }
+.txn-pill.adv-pill { background: rgba(21,128,61,0.11); border-color: rgba(21,128,61,0.25); color: #157338; }
+
+.txn-meta-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.txn-time-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.txn-time-wrap svg { width: 12px; height: 12px; fill: currentColor; }
+.txn-running-bal { font-size: 12.5px; font-weight: 800; color: var(--text-main); }
+
+.receipt-btn, .receipt-sms-btn, .txn-edit-btn, .txn-del-btn, .txn-restore-btn { border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.receipt-btn { background: var(--accent-green-soft); color: var(--accent-green); border: 1px solid rgba(21,128,61,0.2); }
+.receipt-sms-btn { background: rgba(30,111,168,0.1); color: #1e6fa8; border: 1px solid rgba(30,111,168,0.2); }
+.txn-edit-btn { background: rgba(30,111,168,0.1); color: #1e6fa8; border: 1px solid rgba(30,111,168,0.2); }
+.txn-del-btn { background: var(--accent-red-soft); color: var(--accent-red); border: 1px solid rgba(194,65,59,0.2); }
+.txn-restore-btn { background: var(--accent-green-soft); color: var(--accent-green); border: 1px solid rgba(21,128,61,0.22); }
+.receipt-btn svg, .receipt-sms-btn svg { width: 12px; height: 12px; fill: currentColor; }
+.txn-actions { display: flex; gap: 5px; }
+
+label { display: block; font-weight: 700; margin: 6px 0 3px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.modal input, .modal select, .modal textarea, .login-container input { width: 100%; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; background: var(--bg-main); color: var(--text-main); }
+.modalBtn { width: 100%; padding: 9px; margin-top: 8px; border: 0; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.save { background: var(--primary-gradient); color: #f4f9f6; }
+.cancel { background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); }
+.delete { background: linear-gradient(135deg, #c84b45 0%, #a5342e 100%); color: #f7faf8; }
+
+.auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px 14px; }
+.login-container { width: 100%; max-width: 440px; padding: 26px 20px; background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.login-container h2 { text-align: center; margin-bottom: 16px; font-size: 20px; font-weight: 800; }
+.auth-tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+.auth-tab { flex: 1; padding: 10px; text-align: center; font-weight: 700; cursor: pointer; color: var(--text-muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.forgot-link { text-align: right; margin-top: 8px; margin-bottom: 14px; }
+.forgot-link span { font-size: 12px; color: var(--primary); cursor: pointer; font-weight: 600; }
+.acc-switch-card { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 6px; cursor: pointer; }
+.acc-switch-card.active-acc { border: 2px solid var(--primary); }
+
+.cropper-view-box, .cropper-face { border-radius: 50%; }
+
+.txn-sheet-wrap { display: flex; flex-direction: column; max-height: 90vh; background: var(--surface); }
+.txn-sheet-header { color: #ffffff; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; }
+.txn-sheet-header--sell { background: linear-gradient(135deg, #16524d 0%, #0d3633 100%); }
+.txn-sheet-header--receive { background: linear-gradient(135deg, #1c8543 0%, #12612f 100%); }
+.txn-sheet-header--purchase { background: linear-gradient(135deg, #1c5a8c 0%, #113e63 100%); }
+.txn-sheet-header--pay { background: linear-gradient(135deg, #bd433c 0%, #992e28 100%); }
+.txn-sheet-title { margin: 0; font-size: 17.5px; font-weight: 800; }
+.txn-sheet-close { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.16); border: none; color: #fff; font-size: 17px; cursor: pointer; }
+.txn-sheet-body { padding: 14px 16px 12px; overflow-y: auto; flex: 1; }
+.txn-item-box-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 12px 13px; margin-bottom: 12px; }
+.txn-item-box-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.txn-item-box-label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
+.txn-item-add-link { background: transparent; border: none; font-size: 13px; font-weight: 800; cursor: pointer; }
+.txn-item-add-link--sell { color: var(--primary); }
+.txn-item-add-link--purchase { color: #1c5a8c; }
+.txn-item-box-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.added-items-list { margin-top: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2px 12px; }
+.added-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.added-item-row:last-child { border-bottom: none; }
+.added-item-meta { flex: 1; min-width: 0; }
+.added-item-name { font-size: 14px; font-weight: 800; }
+.added-item-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.added-item-controls { display: flex; align-items: center; gap: 5px; }
+.added-item-num-input, .added-item-price-input { width: 54px !important; padding: 6px 4px !important; text-align: center !important; }
+.added-item-del-btn { width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(194,65,59,0.22); background: var(--accent-red-soft); color: var(--accent-red); font-weight: 800; cursor: pointer; }
+.txn-field-group { margin-bottom: 11px; }
+.txn-field-label { display: block; margin: 0 0 5px; font-size: 12.5px; font-weight: 700; color: var(--text-main); text-transform: none; }
+.txn-field-label--red { color: var(--accent-red); }
+.txn-field-label--blue { color: #1c5a8c; }
+.txn-field-label--amber { color: #b85612; }
+.txn-input { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface-elevated); color: var(--text-main); font-size: 14px; font-weight: 600; }
+.txn-promise-row { display: flex; align-items: center; gap: 8px; }
+.txn-promise-input-wrap { flex: 1; }
+.txn-remove-promise-btn { background: var(--accent-red-soft); color: var(--accent-red); border: 1px solid rgba(194,65,59,0.25); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.txn-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.txn-sheet-footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.txn-footer-cancel { padding: 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-main); font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.txn-footer-save { padding: 12px; border-radius: 13px; border: none; color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.txn-footer-save--sell { background: linear-gradient(135deg, #16524d 0%, #0d3633 100%); }
+.txn-footer-save--receive { background: linear-gradient(135deg, #1c8543 0%, #12612f 100%); }
+.txn-footer-save--purchase { background: linear-gradient(135deg, #1c5a8c 0%, #113e63 100%); }
+.txn-footer-save--pay { background: linear-gradient(135deg, #bd433c 0%, #992e28 100%); }
+
+.purch-item-sheet { padding: 22px 18px 24px; background: var(--surface); }
+.purch-item-sheet-title { margin: 0 0 16px; font-size: 21px; font-weight: 800; }
+.purch-item-field { margin-bottom: 12px; }
+.purch-disc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.purch-live-summary-bar { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; margin: 14px 0 12px; font-size: 13.5px; font-weight: 800; color: var(--accent-green); }
+.purch-btn-green { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #16524d 0%, #0d3633 100%); color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.purch-btn-blue { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #1c5a8c 0%, #113e63 100%); color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.purch-btn-back { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-elevated); color: var(--text-main); font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 9px; }
+
+.header-top { gap: 12px; padding: 10px 12px; min-height: 76px; border-radius: 20px; background: color-mix(in srgb, var(--bg-main) 20%, transparent); border: 1px solid color-mix(in srgb, var(--text-main) 16%, transparent); }
+.header-shop-info { text-align: left; }
+[data-palette="gold"] .header-top { background: #FFFFFF !important; border: 1px solid #E5E7EB !important; }
+[data-palette="gold"] .header-top .header-title { color: #20252B !important; }
+[data-palette="gold"] .header-top .user-email-badge { color: #59636D !important; }
+[data-palette="gold"] .hero-summary-card { background: linear-gradient(135deg, #D92D38 0%, #B91522 100%) !important; color: #FFFFFF !important; }
+[data-palette="gold"] .pro-menu-card-img { background: linear-gradient(135deg, #F4D58A 0%, #D9A93F 52%, #B98222 100%) !important; color: #342512 !important; }
+</style>
 </head>
+
 <body>
-  <div class="container" id="app">
-    <div class="state-box">
-      <p class="state-title">হিসাব লোড হচ্ছে...</p>
-      <p class="state-desc">দয়া করে কিছুক্ষণ অপেক্ষা করুন।</p>
-    </div>
-  </div>
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyBuKvQpS4C-XucYcBFUL1Bj2YwF_dGsCh4",
-      authDomain: "mbthisab.firebaseapp.com",
-      projectId: "mbthisab",
-      storageBucket: "mbthisab.firebasestorage.app",
-      messagingSenderId: "994927125326",
-      appId: "1:994927125326:web:a8a89cfaf69d0bf133f41f"
-    };
+<div id="app" class="app"></div>
+<div id="swipeBackIndicator" class="swipe-back-indicator" aria-hidden="true">‹</div>
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.firestore();
+<div id="modalBg" class="modalBg" onclick="closeModalOnBg(event)">
+  <div id="modal" class="modal"></div>
+</div>
 
-    function roundMoney(num) {
-      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
-    }
+<div id="drawerBg" class="drawerBg" onclick="closeDrawerOnBg(event)">
+  <div id="leftDrawer" class="left-drawer"></div>
+</div>
 
-    function money(num) {
-      return "৳ " + roundMoney(num || 0).toLocaleString("bn-BD");
-    }
+<input type="file" id="importFile" style="display:none" onchange="importData(event)" accept=".json">
 
-    function escapeText(str) {
-      if (!str) return "";
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m];
-      });
-    }
+<script>
+const DEFAULT_CUSTOMER_AVATAR = "https://i.postimg.cc/t4sQFYKK/IMG-b57a1bfe-a73c-4024-b982-4332326b988c.jpg";
+const CUSTOMER_PORTAL_BASE_URL = "https://bipulmia77777.github.io/MBT-PORTAL/customer.html";
 
-    function formatDateTimeBn(dateStr) {
-      var d = dateStr ? new Date(dateStr) : new Date();
-      if (isNaN(d.getTime())) return "";
-      return d.toLocaleString("bn-BD", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
+const ICONS = {
+  due: '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+  suppliers: '<svg viewBox="0 0 24 24"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>',
+  sales: '<svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+  receive: '<svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>',
+  reports: '<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>',
+  promises: '<svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>',
+  sms: '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+  key: '<svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>',
+  theme: '<svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>',
+  upload: '<svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>',
+  logout: '<svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>',
+  document: '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>',
+  switchAcc: '<svg viewBox="0 0 24 24"><path d="M6.5 12l3.5-3.5H11v-2H3.5L7 3 5.5 1.5 0 7l5.5 5.5L6.5 11zM18.5 13H11v2h7.5L15 18.5l1.5 1.5 5.5-5.5-5.5-5.5L15 10.5l3.5 3.5z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>'
+};
 
-    function showError(title, desc) {
-      document.getElementById("app").innerHTML =
-        '<div class="header">' +
-          '<h1 class="shop-name">কাস্টমার হিসাব পোর্টাল</h1>' +
-          '<p class="shop-sub">স্মার্ট হিসাব খাতা</p>' +
-        '</div>' +
-        '<div class="state-box">' +
-          '<p class="state-title" style="color:#C91F2B;">' + escapeText(title) + '</p>' +
-          '<p class="state-desc">' + escapeText(desc) + '</p>' +
-        '</div>';
-    }
+var pushedOverlayCount = 0;
+var ignoreNextPopstate = false;
 
-    function renderPortal(shop, customer) {
-      var shopName = shop && shop.shopName ? shop.shopName : "স্মার্ট হিসাব খাতা";
-      var shopSubParts = [];
-      if (shop && shop.ownerName) shopSubParts.push(shop.ownerName);
-      if (shop && shop.shopAddress) shopSubParts.push(shop.shopAddress);
-      if (shop && shop.shopPhone) shopSubParts.push(shop.shopPhone);
-      var shopSub = shopSubParts.length ? shopSubParts.join(" • ") : "অনলাইন কাস্টমার হিসাব পোর্টাল";
+var firebaseConfig = {
+  apiKey: "AIzaSyBuKvQpS4C-XucYcBFUL1Bj2YwF_dGsCh4",
+  authDomain: "mbthisab.firebaseapp.com",
+  projectId: "mbthisab",
+  storageBucket: "mbthisab.firebasestorage.app",
+  messagingSenderId: "994927125326",
+  appId: "1:994927125326:web:a8a89cfaf69d0bf133f41f"
+};
 
-      var txns = Array.isArray(customer.transactions) ? customer.transactions : [];
-      var totalBill = 0;
-      var totalPaid = 0;
-      var runningBals = new Array(txns.length);
-      var run = 0;
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.firestore();
+db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED });
+db.enablePersistence({ synchronizeTabs: true }).catch(function() {});
 
-      for (var i = 0; i < txns.length; i++) {
-        var t = txns[i];
-        if (t.type === "sell") {
-          totalBill += Number(t.sale || 0);
-          totalPaid += Number(t.cash || 0);
-          run = roundMoney(run + Number(t.due || 0));
-        } else if (t.type === "receive") {
-          totalPaid += Number(t.amount || 0);
-          run = roundMoney(run - Number(t.amount || 0));
-        }
-        runningBals[i] = run;
-      }
+var shopName = "MBT", shopLogo = "", ownerName = "", ownerPhoto = "", shopAddress = "", shopPhone = "";
+const SHOP_SUBTITLE = "স্মার্ট হিসাব খাতা";
+var customers = [], suppliers = [], currentTab = "customers", activeCustomerId = null, activeSupplierId = null;
+var customerFilter = "all", supplierFilter = "all", selectedVillageFilter = "all";
+var selectedSellItems = [], selectedPurchaseItems = [];
+var sellDraftState = { cash: "", promiseDate: "", txnDate: "", note: "" };
+var purchaseDraftState = { cashPaid: "", promiseDate: "", txnDate: "", note: "" };
+var authMode = "login", cropperInstance = null, reportFilterDate = getLocalIsoDate(0), appMode = "full";
+var custUnsubscribe = null, suppUnsubscribe = null, activeListenersUid = null;
+var STORAGE_KEY_THEME = "bipul_traders_theme_v1";
+var notificationUnsubscribe = null, appNotifications = [], fcmMessaging = null;
+var FCM_VAPID_KEY = "REPLACE_WITH_YOUR_FIREBASE_WEB_PUSH_CERTIFICATE_KEY_PAIR_PUBLIC_KEY";
+var searchFocusActive = false;
 
-      var bal = roundMoney(customer.balance || 0);
-      var isDue = bal > 0;
-      var isAdv = bal < 0;
-      var balLabel = isDue ? "বর্তমান বকেয়া" : (isAdv ? "অগ্রিম জমা স্থিতি" : "বর্তমান স্থিতি (পরিশোধিত)");
-      var balText = isAdv ? "অগ্রিম " + money(Math.abs(bal)) : money(bal);
-      var balClass = isDue ? "due" : "adv";
+function pushScreenHistory(screenName, extraId) { try { history.pushState({ appScreen: screenName, id: extraId || null }, "", ""); } catch (e) {} }
+function navigateBackToHome() {
+  var drawerBg = document.getElementById("drawerBg"), modalBg = document.getElementById("modalBg");
+  if (modalBg && modalBg.classList.contains("show")) return closeModal();
+  if (drawerBg && drawerBg.classList.contains("show")) return closeDrawer();
+  if (activeCustomerId || activeSupplierId) return renderHome();
+  if (currentTab !== "customers") { currentTab = "customers"; renderHome(); }
+}
+window.addEventListener("popstate", function() {
+  if (ignoreNextPopstate) { ignoreNextPopstate = false; return; }
+  var drawerBg = document.getElementById("drawerBg"), modalBg = document.getElementById("modalBg");
+  if (pushedOverlayCount > 0) pushedOverlayCount = Math.max(0, pushedOverlayCount - 1);
+  if (modalBg && modalBg.classList.contains("show")) hideModalDomOnly();
+  else if (drawerBg && drawerBg.classList.contains("show")) hideDrawerDomOnly();
+  else if (activeCustomerId || activeSupplierId) renderHome();
+  else if (currentTab !== "customers") { currentTab = "customers"; renderHome(); }
+  else pushScreenHistory("home", null);
+});
 
-      var avatarHtml = customer.profilePic
-        ? '<img src="' + escapeText(customer.profilePic) + '" alt="ছবি">'
-        : escapeText((customer.name || "ক").charAt(0));
+function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-      var html =
-        '<div class="header">' +
-          '<h1 class="shop-name">' + escapeText(shopName) + '</h1>' +
-          '<p class="shop-sub">' + escapeText(shopSub) + '</p>' +
-        '</div>' +
+function persistShopProfileCache() {
+  var profile = { shopName, shopLogo, ownerName, ownerPhoto, shopAddress, shopPhone };
+  var uid = (auth && auth.currentUser && auth.currentUser.uid) || safeStorageGet("bipul_traders_last_uid") || "guest";
+  safeStorageSet("bipul_traders_shop_profile_" + uid, JSON.stringify(profile));
+  safeStorageSet("bipul_traders_shop_profile", JSON.stringify(profile));
+}
 
-        '<div class="card">' +
-          '<div class="profile-row">' +
-            '<div class="avatar">' + avatarHtml + '</div>' +
-            '<div>' +
-              '<h2 class="cust-name">' + escapeText(customer.name || "কাস্টমার") +
-                (customer.pageNumber ? '<span class="badge">পৃষ্ঠা: ' + escapeText(customer.pageNumber) + '</span>' : '') +
-              '</h2>' +
-              '<div class="cust-meta">' +
-                escapeText(customer.village ? customer.village + " • " : "") +
-                escapeText(customer.phone || "নম্বর দেওয়া নেই") +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+function roundMoney(num) { return Math.round((Number(num) + Number.EPSILON) * 100) / 100; }
+function clampDiscountPercent(val) { var n = parseFloat(val); return isNaN(n) || n < 0 ? 0 : Math.min(100, roundMoney(n)); }
+function calcCascadingPurchaseAmounts(qty, unitPrice, d1, d2, d3) {
+  var q = Math.max(0, Number(qty) || 0), p = Math.max(0, Number(unitPrice) || 0);
+  var p1 = clampDiscountPercent(d1), p2 = clampDiscountPercent(d2), p3 = clampDiscountPercent(d3);
+  var gross = roundMoney(q * p);
+  var net = roundMoney(gross * (1 - p1 / 100) * (1 - p2 / 100) * (1 - p3 / 100));
+  return { gross, discount: roundMoney(Math.max(0, gross - net)), net };
+}
+function toBnDigits(str) { return String(str).replace(/\d/g, ch => "০১২৩৪৫৬৭৮৯"[ch]); }
+function money(number) { return "৳ " + roundMoney(number || 0).toLocaleString("bn-BD"); }
+function getLocalIsoDate(offsetDays) {
+  var d = new Date(); d.setDate(d.getDate() + (offsetDays || 0));
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function getDateKeyFromLocal(dateInput) {
+  if (!dateInput) return getLocalIsoDate(0);
+  if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateInput)) return dateInput.slice(0, 10);
+  var d = new Date(dateInput);
+  return isNaN(d.getTime()) ? getLocalIsoDate(0) : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function buildIsoFromDateInput(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return new Date().toISOString();
+  var parts = dateStr.split("-"), now = new Date();
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), now.getHours(), now.getMinutes(), now.getSeconds()).toISOString();
+}
+function generateSecurePortalKey() {
+  if (!window.crypto || typeof window.crypto.getRandomValues !== "function") throw new Error("পোর্টাল Key তৈরি করা যাচ্ছে না।");
+  var bytes = new Uint8Array(24);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+function getCustomerPortalLink(customer) {
+  if (!customer || !customer.id) return "";
+  var changed = false;
+  if (!customer.portalKey) {
+    try { customer.portalKey = generateSecurePortalKey(); changed = true; } catch (e) { showToast(e.message); return ""; }
+  }
+  var uid = (auth.currentUser ? auth.currentUser.uid : null) || safeStorageGet("bipul_traders_last_uid") || "";
+  if (changed && uid && appMode !== "view") { customer.updatedAt = Date.now(); saveCustomerToFirebase(customer); }
+  return CUSTOMER_PORTAL_BASE_URL + "?uid=" + encodeURIComponent(uid) + "&cid=" + encodeURIComponent(customer.id) + "&key=" + encodeURIComponent(customer.portalKey);
+}
+function copyCustomerPortalLink(customerId) {
+  var c = customers.find(item => String(item.id) === String(customerId));
+  if (!c) return;
+  var link = getCustomerPortalLink(c);
+  if (!link) return showToast("পোর্টাল লিংক তৈরি করা যায়নি!");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => showToast("কাস্টমার পোর্টাল লিংক কপি হয়েছে!")).catch(() => fallbackCopyText(link));
+  } else fallbackCopyText(link);
+}
+function fallbackCopyText(text) {
+  var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast("কাস্টমার পোর্টাল লিংক কপি হয়েছে!"); } catch (e) { showToast("লিংক কপি করা যায়নি!"); }
+  document.body.removeChild(ta);
+}
 
-        '<div class="card">' +
-          '<div class="balance-label">' + balLabel + '</div>' +
-          '<div class="balance-amount ' + balClass + '">' + balText + '</div>' +
-          '<div class="summary-grid">' +
-            '<div class="summary-box">' +
-              '<div class="lbl">সর্বমোট বিল / বেচা</div>' +
-              '<div class="val">' + money(totalBill) + '</div>' +
-            '</div>' +
-            '<div class="summary-box">' +
-              '<div class="lbl">সর্বমোট জমা</div>' +
-              '<div class="val adv">' + money(totalPaid) + '</div>' +
-            '</div>' +
-          '</div>' +
-          (isDue && customer.promiseDate
-            ? '<div class="promise-box">টাকা পরিশোধের নির্ধারিত তারিখ: ' + escapeText(customer.promiseDate) + '</div>'
-            : '') +
-        '</div>' +
+var savedInitialTheme = safeStorageGet(STORAGE_KEY_THEME);
+if (savedInitialTheme === "dark" || savedInitialTheme === "dark-teal" || savedInitialTheme === "dark-gold") {
+  document.documentElement.setAttribute("data-theme", "dark");
+  document.documentElement.setAttribute("data-palette", savedInitialTheme === "dark-gold" ? "gold" : "teal");
+} else document.documentElement.setAttribute("data-palette", "teal");
 
-        '<div class="actions">' +
-          '<button type="button" class="btn" onclick="window.print()">প্রিন্ট / PDF সেভ</button>' +
-          '<button type="button" class="btn secondary" onclick="location.reload()">রিফ্রেশ</button>' +
-        '</div>' +
+(function bootFromCache() {
+  var lastUid = safeStorageGet("bipul_traders_last_uid");
+  var cachedProfile = safeStorageGet(lastUid ? ("bipul_traders_shop_profile_" + lastUid) : "bipul_traders_shop_profile");
+  if (cachedProfile) {
+    try { var p = JSON.parse(cachedProfile); shopName = p.shopName || shopName; shopLogo = p.shopLogo || ""; ownerName = p.ownerName || ""; ownerPhoto = p.ownerPhoto || ""; shopAddress = p.shopAddress || ""; shopPhone = p.shopPhone || ""; } catch (e) {}
+  }
+  if (lastUid) {
+    try { customers = JSON.parse(safeStorageGet("bipul_fast_cache_" + lastUid + "_customers") || "[]"); } catch (e) { customers = []; }
+    try { suppliers = JSON.parse(safeStorageGet("bipul_fast_cache_" + lastUid + "_suppliers") || "[]"); } catch (e) { suppliers = []; }
+    renderHome(false);
+    loadAppDataRealtime(lastUid);
+  } else renderAuthScreen();
+})();
 
-        '<div class="section-title">লেনদেনের বিবরণ (' + txns.length.toLocaleString("bn-BD") + ' টি)</div>' +
-        '<div class="txn-list">';
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    safeStorageSet("bipul_traders_last_uid", user.uid);
+    loadAppDataRealtime(user.uid);
+  } else {
+    if (custUnsubscribe) custUnsubscribe();
+    if (suppUnsubscribe) suppUnsubscribe();
+    activeListenersUid = null;
+    customers = []; suppliers = []; activeCustomerId = null; activeSupplierId = null;
+    safeStorageRemove("bipul_traders_last_uid");
+    renderAuthScreen();
+  }
+});
 
-      if (txns.length === 0) {
-        html +=
-          '<div class="state-box" style="margin:0;">' +
-            '<p class="state-title" style="font-size:15px;">কোনো লেনদেন পাওয়া যায়নি</p>' +
-            '<p class="state-desc">এখনো কোনো হিসাব যুক্ত করা হয়নি।</p>' +
-          '</div>';
-      } else {
-        for (var j = txns.length - 1; j >= 0; j--) {
-          var txn = txns[j];
-          var isSell = txn.type === "sell";
-          var cardCls = isSell ? "sell" : "receive";
-          var pillText = isSell ? (txn.isOpening ? "পূর্বের জের" : "বেচা") : ("জমা (" + (txn.method || "নগদ") + ")");
-          var topAmt = isSell
-            ? (Number(txn.due || 0) < 0 ? "অগ্রিম " + money(Math.abs(txn.due)) : "+" + money(txn.due || 0))
-            : "-" + money(txn.amount || 0);
-          var amtColor = isSell && Number(txn.due || 0) >= 0 ? "due" : "adv";
-          var runBal = runningBals[j];
-          var runText = runBal < 0 ? "অগ্রিম " + money(Math.abs(runBal)) : money(runBal);
+function renderAuthScreen() {
+  var isLogin = authMode === "login";
+  document.getElementById("app").innerHTML =
+    '<div class="auth-wrapper"><div class="login-container">' +
+      '<h2>' + (isLogin ? escapeText(shopName) : "নতুন অ্যাকাউন্ট তৈরি করুন") + '</h2>' +
+      '<div class="auth-tabs"><div class="auth-tab ' + (isLogin ? "active" : "") + '" onclick="authMode=\'login\';renderAuthScreen()">লগইন</div><div class="auth-tab ' + (!isLogin ? "active" : "") + '" onclick="authMode=\'signup\';renderAuthScreen()">রেজিস্টার</div></div>' +
+      (!isLogin ? '<label>দোকানের নাম *</label><input type="text" id="regShopName" placeholder="দোকানের নাম">' : '') +
+      '<label>জিমেইল *</label><input type="email" id="loginEmail" placeholder="admin@gmail.com">' +
+      '<label>পাসওয়ার্ড *</label><input type="password" id="loginPass" placeholder="পাসওয়ার্ড">' +
+      (!isLogin ? '<label>কনফার্ম পাসওয়ার্ড *</label><input type="password" id="loginPassConfirm" placeholder="পুনরায় পাসওয়ার্ড">' : '') +
+      '<button type="button" class="modalBtn save" style="margin-top:14px;" onclick="' + (isLogin ? "handleLogin()" : "handleSignUp()") + '">' + (isLogin ? "লগইন করুন" : "নতুন অ্যাকাউন্ট খুলুন") + '</button>' +
+    '</div></div>';
+}
+function handleLogin() {
+  var email = (document.getElementById("loginEmail")?.value || "").trim(), pass = (document.getElementById("loginPass")?.value || "").trim();
+  if (!email || !pass) return alert("জিমেইল ও পাসওয়ার্ড দিন");
+  auth.signInWithEmailAndPassword(email, pass).catch(e => alert(e.message));
+}
+function handleSignUp() {
+  var name = (document.getElementById("regShopName")?.value || "").trim(), email = (document.getElementById("loginEmail")?.value || "").trim(), pass = (document.getElementById("loginPass")?.value || "").trim(), conf = (document.getElementById("loginPassConfirm")?.value || "").trim();
+  if (!name || !email || pass.length < 6 || pass !== conf) return alert("সঠিক তথ্য দিন");
+  auth.createUserWithEmailAndPassword(email, pass).then(cred => {
+    shopName = name; persistShopProfileCache();
+    db.collection("users").doc(cred.user.uid).set({ shopName: name, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  }).catch(e => alert(e.message));
+}
+function handleLogout() { safeStorageRemove("bipul_traders_last_uid"); auth.signOut(); }
 
-          html +=
-            '<div class="txn-card ' + cardCls + '">' +
-              '<div class="txn-top">' +
-                '<span class="txn-pill ' + cardCls + '">' + escapeText(pillText) + '</span>' +
-                '<span class="txn-amt ' + amtColor + '">' + topAmt + '</span>' +
-              '</div>' +
-              (isSell && txn.productName
-                ? '<div class="txn-products">' + escapeText(txn.productName) + '</div>'
-                : '') +
-              '<div class="txn-pills">' +
-                (isSell
-                  ? '<span class="mini-pill">বিল: ' + money(txn.sale || 0) + '</span>' +
-                    '<span class="mini-pill">জমা: ' + money(txn.cash || 0) + '</span>' +
-                    '<span class="mini-pill">বাকি: ' + money(Math.max(0, Number(txn.due || 0))) + '</span>'
-                  : '<span class="mini-pill">জমা: ' + money(txn.amount || 0) + '</span>') +
-              '</div>' +
-              (txn.description
-                ? '<div style="margin-top:6px;font-size:12px;color:#68727C;">বিবরণ: ' + escapeText(txn.description) + '</div>'
-                : '') +
-              '<div class="txn-footer">' +
-                '<span>' + escapeText(formatDateTimeBn(txn.date)) + '</span>' +
-                '<span>স্থিতি: ' + runText + '</span>' +
-              '</div>' +
-            '</div>';
-        }
-      }
+function loadAppDataRealtime(uid) {
+  if (!uid || activeListenersUid === uid) return;
+  activeListenersUid = uid;
+  if (custUnsubscribe) custUnsubscribe();
+  if (suppUnsubscribe) suppUnsubscribe();
+  db.collection("users").doc(uid).onSnapshot(doc => {
+    if (!doc.exists) return;
+    var d = doc.data();
+    shopName = d.shopName || "MBT"; shopLogo = d.shopLogo || ""; ownerName = (d.ownerName || "").trim(); ownerPhoto = d.ownerPhoto || ""; shopAddress = (d.shopAddress || "").trim(); shopPhone = (d.shopPhone || "").trim();
+    persistShopProfileCache();
+    if (!activeCustomerId && !activeSupplierId) renderHome(false);
+  });
+  custUnsubscribe = db.collection("users").doc(uid).collection("customers").onSnapshot(snap => {
+    customers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    safeStorageSet("bipul_fast_cache_" + uid + "_customers", JSON.stringify(customers));
+    if (activeCustomerId) openCustomerPage(activeCustomerId, false);
+    else if (!activeSupplierId) renderHome(false);
+  });
+  suppUnsubscribe = db.collection("users").doc(uid).collection("suppliers").onSnapshot(snap => {
+    suppliers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    safeStorageSet("bipul_fast_cache_" + uid + "_suppliers", JSON.stringify(suppliers));
+    if (activeSupplierId) openSupplierPage(activeSupplierId, false);
+    else if (!activeCustomerId) renderHome(false);
+  });
+}
 
-      html += '</div>';
-      document.getElementById("app").innerHTML = html;
-    }
+async function saveCustomerToFirebase(cData) {
+  if (appMode === "view") return showToast("ভিউয়ার মোডে পরিবর্তন নিষিদ্ধ!");
+  var uid = (auth.currentUser && auth.currentUser.uid) || safeStorageGet("bipul_traders_last_uid");
+  if (!uid) return;
+  cData.balance = roundMoney(cData.balance);
+  if (!cData.portalKey) cData.portalKey = generateSecurePortalKey();
+  var idx = customers.findIndex(x => String(x.id) === String(cData.id));
+  if (idx !== -1) customers[idx] = cData; else customers.push(cData);
+  safeStorageSet("bipul_fast_cache_" + uid + "_customers", JSON.stringify(customers));
+  await db.collection("users").doc(uid).collection("customers").doc(cData.id).set(cData);
+}
+async function saveSupplierToFirebase(sData) {
+  if (appMode === "view") return showToast("ভিউয়ার মোডে পরিবর্তন নিষিদ্ধ!");
+  var uid = (auth.currentUser && auth.currentUser.uid) || safeStorageGet("bipul_traders_last_uid");
+  if (!uid) return;
+  sData.balance = roundMoney(sData.balance);
+  var idx = suppliers.findIndex(x => String(x.id) === String(sData.id));
+  if (idx !== -1) suppliers[idx] = sData; else suppliers.push(sData);
+  safeStorageSet("bipul_fast_cache_" + uid + "_suppliers", JSON.stringify(suppliers));
+  await db.collection("users").doc(uid).collection("suppliers").doc(sData.id).set(sData);
+}
 
-    async function loadPortal() {
-      var params = new URLSearchParams(window.location.search);
-      var uid = (params.get("uid") || "").trim();
-      var cid = (params.get("cid") || "").trim();
-      var key = (params.get("key") || "").trim();
+function renderHome() {
+  activeCustomerId = null; activeSupplierId = null;
+  var totalDue = roundMoney(customers.reduce((s, c) => s + (Number(c.balance) > 0 ? Number(c.balance) : 0), 0));
+  var dueCount = customers.filter(c => Number(c.balance) > 0).length;
+  var avatarHtml = shopLogo ? '<img src="' + shopLogo + '">' : escapeText(shopName.charAt(0));
+  document.getElementById("app").innerHTML =
+    '<div class="top-header-wrapper"><div class="header-top">' +
+      '<button type="button" class="menu-avatar-btn" onclick="openMainMenu()">' + avatarHtml + '</button>' +
+      '<div class="header-shop-info"><h1 class="header-title">' + escapeText(shopName) + '</h1><div class="user-email-badge"><span class="' + (navigator.onLine ? "online-dot" : "offline-dot") + '"></span> ' + escapeText(ownerName ? ownerName + " • " + SHOP_SUBTITLE : SHOP_SUBTITLE) + '</div></div>' +
+    '</div></div>' +
+    '<div class="scrollable-content"><div class="dashboard-wrapper"><div class="hero-summary-card"><div class="hero-top-row"><div class="hero-label">' + ICONS.due + ' মোট বকেয়া পাবো</div><span class="hero-count-pill">' + dueCount.toLocaleString("bn-BD") + ' জন</span></div><div class="hero-main-amount">' + money(totalDue) + '</div><div class="hero-sub-row"><span>মোট কাস্টমার: <b>' + customers.length.toLocaleString("bn-BD") + '</b></span><span>সরবরাহকারী: <b>' + suppliers.length.toLocaleString("bn-BD") + '</b></span></div></div></div>' +
+    '<div class="search-container"><div class="search-wrapper"><input class="search" id="search" placeholder="কাস্টমার খুঁজুন..." oninput="renderList()"></div></div>' +
+    '<div class="cards-container" id="mainList"></div>' +
+    (appMode !== "view" ? '<button class="add-fab" onclick="openAddCustomerModal()">' + ICONS.plus + '</button>' : '') +
+    '</div>' +
+    '<div class="bottom-nav">' +
+      '<div class="nav-item ' + (currentTab === "customers" ? "active" : "") + '" onclick="currentTab=\'customers\';renderHome()">কাস্টমার</div>' +
+      '<div class="nav-item ' + (currentTab === "suppliers" ? "active" : "") + '" onclick="currentTab=\'suppliers\';renderHome()">সরবরাহকারী</div>' +
+    '</div>';
+  renderList();
+}
 
-      if (!uid || !cid || !key) {
-        return showError("অবৈধ পোর্টাল লিংক", "লিংকে প্রয়োজনীয় তথ্য (uid, cid বা key) পাওয়া যায়নি। দোকানদারের কাছ থেকে সঠিক লিংকটি নিন।");
-      }
+function renderList() {
+  var q = (document.getElementById("search")?.value || "").toLowerCase().trim();
+  var list = currentTab === "customers" ? customers : suppliers;
+  var filtered = list.filter(x => !q || (x.name || "").toLowerCase().includes(q) || (x.phone || "").includes(q));
+  document.getElementById("mainList").innerHTML = filtered.length ? filtered.map(x => {
+    var bal = roundMoney(x.balance || 0);
+    var isDue = bal > 0;
+    var clickFn = currentTab === "customers" ? "openCustomerPage('" + x.id + "')" : "openSupplierPage('" + x.id + "')";
+    return '<div class="card-item ' + (isDue ? "card-due" : "card-advance") + '" onclick="' + clickFn + '"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div class="name">' + escapeText(x.name) + '</div><div class="subtext">' + escapeText(x.phone || "নম্বর নেই") + '</div></div><div class="amount-pill ' + (isDue ? "due" : "advance") + '">' + money(bal) + '</div></div></div>';
+  }).join("") : '<div style="text-align:center;color:var(--text-muted);padding:24px;">কোনো হিসাব পাওয়া যায়নি</div>';
+}
 
-      try {
-        var userRef = db.collection("users").doc(uid);
-        var custSnap = await userRef.collection("customers").doc(cid).get();
+function openCustomerPage(id) {
+  activeCustomerId = id;
+  var c = customers.find(x => String(x.id) === String(id));
+  if (!c) return renderHome();
+  document.getElementById("app").innerHTML =
+    '<div class="top-header-wrapper"><div class="detailHead"><button class="back" onclick="renderHome()">' + ICONS.back + '</button><div class="detailTitle">' + escapeText(c.name) + '</div><button class="menu" onclick="openCustomerMenu()">' + ICONS.menu + '</button></div></div>' +
+    '<div class="scrollable-content">' +
+      '<div class="balance-card"><div class="balanceMoney ' + (Number(c.balance) > 0 ? "due" : "adv") + '">' + money(c.balance) + '</div></div>' +
+      (appMode !== "view" ? '<div class="buttons"><button class="btn sell" onclick="openSellModal()">বেচা / বাকি</button><button class="btn receive" onclick="openReceiveModal()">জমা পেলাম</button><button class="btn whatsapp" onclick="openWhatsAppModal()">তাগাদা (WA)</button><button class="btn sms" onclick="openSMSModal()">তাগাদা (SMS)</button></div>' : '') +
+    '</div>';
+}
 
-        if (!custSnap.exists) {
-          return showError("হিসাব পাওয়া যায়নি", "এই কাস্টমারের হিসাবটি মুছে ফেলা হয়েছে অথবা লিংকটি সঠিক নয়।");
-        }
+function openSupplierPage(id) {
+  activeSupplierId = id;
+  var s = suppliers.find(x => String(x.id) === String(id));
+  if (!s) return renderHome();
+  document.getElementById("app").innerHTML =
+    '<div class="top-header-wrapper"><div class="detailHead"><button class="back" onclick="renderHome()">' + ICONS.back + '</button><div class="detailTitle">' + escapeText(s.name) + '</div></div></div>' +
+    '<div class="scrollable-content"><div class="balance-card"><div class="balanceMoney">' + money(s.balance) + '</div></div></div>';
+}
 
-        var custData = custSnap.data();
-        if (!custData.portalKey || custData.portalKey !== key) {
-          return showError("অ্যাক্সেস অনুমোদিত নয়", "পোর্টাল Key মিলছে না। অনুগ্রহ করে দোকানদারের কাছ থেকে নতুন লিংক নিন।");
-        }
+function openAddCustomerModal() {
+  document.getElementById("modal").innerHTML = '<div style="padding:16px;"><h2>নতুন কাস্টমার</h2><label>নাম *</label><input id="cName" type="text"><label>মোবাইল</label><input id="cPhone" type="tel"><button class="modalBtn save" onclick="saveNewCustomer()">সংরক্ষণ</button><button class="modalBtn cancel" onclick="closeModal()">বাতিল</button></div>';
+  openModal();
+}
+function saveNewCustomer() {
+  var name = (document.getElementById("cName")?.value || "").trim();
+  if (!name) return alert("নাম দিন");
+  var c = { id: "c_" + Date.now(), portalKey: generateSecurePortalKey(), name, phone: (document.getElementById("cPhone")?.value || "").trim(), balance: 0, transactions: [], updatedAt: Date.now() };
+  closeModal(); saveCustomerToFirebase(c); renderHome();
+}
 
-        var shopData = {};
-        try {
-          var shopSnap = await userRef.get();
-          if (shopSnap.exists) shopData = shopSnap.data();
-        } catch (e) {}
+function openSellModal() {
+  var c = customers.find(x => String(x.id) === String(activeCustomerId));
+  if (!c) return;
+  document.getElementById("modal").innerHTML = '<div class="txn-sheet-wrap"><div class="txn-sheet-header txn-sheet-header--sell"><h2 class="txn-sheet-title">' + escapeText(c.name) + ' — বেচা</h2><button class="txn-sheet-close" onclick="closeModal()">✕</button></div><div class="txn-sheet-body"><label>মোট বিল</label><input id="saleAmt" type="number" class="txn-input"><label>জমা</label><input id="cashAmt" type="number" class="txn-input"></div><div class="txn-sheet-footer"><button class="txn-footer-cancel" onclick="closeModal()">বাতিল</button><button class="txn-footer-save txn-footer-save--sell" onclick="saveSell()">সংরক্ষণ</button></div></div>';
+  openModal();
+}
+function saveSell() {
+  var c = customers.find(x => String(x.id) === String(activeCustomerId));
+  var sale = roundMoney(parseFloat(document.getElementById("saleAmt")?.value || "0")), cash = roundMoney(parseFloat(document.getElementById("cashAmt")?.value || "0"));
+  c.balance = roundMoney(Number(c.balance || 0) + (sale - cash));
+  c.transactions = c.transactions || [];
+  c.transactions.push({ type: "sell", sale, cash, due: roundMoney(sale - cash), date: new Date().toISOString() });
+  closeModal(); saveCustomerToFirebase(c); openCustomerPage(c.id);
+}
 
-        renderPortal(shopData, custData);
-      } catch (err) {
-        console.error(err);
-        showError("ডেটা লোড করা যায়নি", "ইন্টারনেট সংযোগ বা Firebase Firestore Rules পরীক্ষা করুন।");
-      }
-    }
+function openReceiveModal() {
+  var c = customers.find(x => String(x.id) === String(activeCustomerId));
+  if (!c) return;
+  document.getElementById("modal").innerHTML = '<div class="txn-sheet-wrap"><div class="txn-sheet-header txn-sheet-header--receive"><h2 class="txn-sheet-title">' + escapeText(c.name) + ' — জমা</h2><button class="txn-sheet-close" onclick="closeModal()">✕</button></div><div class="txn-sheet-body"><label>জমার পরিমাণ</label><input id="recAmt" type="number" class="txn-input"></div><div class="txn-sheet-footer"><button class="txn-footer-cancel" onclick="closeModal()">বাতিল</button><button class="txn-footer-save txn-footer-save--receive" onclick="saveReceive()">সংরক্ষণ</button></div></div>';
+  openModal();
+}
+function saveReceive() {
+  var c = customers.find(x => String(x.id) === String(activeCustomerId));
+  var amt = roundMoney(parseFloat(document.getElementById("recAmt")?.value || "0"));
+  if (amt <= 0) return alert("সঠিক পরিমাণ দিন");
+  c.balance = roundMoney(Number(c.balance || 0) - amt);
+  c.transactions = c.transactions || [];
+  c.transactions.push({ type: "receive", amount: amt, date: new Date().toISOString() });
+  closeModal(); saveCustomerToFirebase(c); openCustomerPage(c.id);
+}
 
-    loadPortal();
-  </script>
+function openWhatsAppModal() {
+  var c = customers.find(x => String(x.id) === String(activeCustomerId));
+  if (!c) return;
+  var portalUrl = getCustomerPortalLink(c);
+  document.getElementById("modal").innerHTML =
+    '<div class="ledger-action-sheet"><h2 class="ledger-action-sheet-title">WhatsApp তাগাদা</h2>' +
+    '<div class="portal-link-box"><div class="portal-link-label">কাস্টমার হিসাব পোর্টাল লিংক</div><div class="portal-link-url-box">' + escapeText(portalUrl) + '</div><button type="button" class="portal-copy-btn" onclick="copyCustomerPortalLink(\'' + c.id + '\')">পোর্টাল লিংক কপি করুন</button></div>' +
+    '<button type="button" class="sheet-close-btn" onclick="closeModal()">বন্ধ করুন</button></div>';
+  openModal();
+}
+function openSMSModal() { openWhatsAppModal(); }
+function openCustomerMenu() { openWhatsAppModal(); }
+function openMainMenu() {
+  document.getElementById("leftDrawer").innerHTML = '<div class="menu-top-bar"><h2 class="menu-top-title">মেনু</h2><button class="menu-close-btn" onclick="closeDrawer()">✕</button></div><div class="drawer-scrollable-body"><div class="menu-option-card-img" onclick="handleLogout()">লগ আউট</div></div>';
+  openDrawer();
+}
+
+function openModal() { var bg = document.getElementById("modalBg"); if (bg && !bg.classList.contains("show")) { bg.classList.add("show"); pushedOverlayCount++; } }
+function hideModalDomOnly() { var bg = document.getElementById("modalBg"); if (bg) bg.classList.remove("show"); }
+function closeModal() { hideModalDomOnly(); if (pushedOverlayCount > 0) pushedOverlayCount--; }
+function closeModalOnBg(e) { if (e.target.id === "modalBg") closeModal(); }
+function openDrawer() { var bg = document.getElementById("drawerBg"); if (bg && !bg.classList.contains("show")) { bg.classList.add("show"); pushedOverlayCount++; } }
+function hideDrawerDomOnly() { var bg = document.getElementById("drawerBg"); if (bg) bg.classList.remove("show"); }
+function closeDrawer() { hideDrawerDomOnly(); if (pushedOverlayCount > 0) pushedOverlayCount--; }
+function closeDrawerOnBg(e) { if (e.target.id === "drawerBg") closeDrawer(); }
+function showToast(msg) { alert(msg); }
+function escapeText(s) { return s ? String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])) : ""; }
+</script>
 </body>
 </html>
